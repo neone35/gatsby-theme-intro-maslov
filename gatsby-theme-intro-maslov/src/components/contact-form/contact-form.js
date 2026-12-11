@@ -17,7 +17,7 @@ const ContactForm = ({ email, budget }) => {
       </h5>
 
       <form
-        action={`https://formspree.io/${email}`}
+        action="https://formspree.io/f/myzyglev"
         className="flex flex-wrap"
         method="post"
       >
