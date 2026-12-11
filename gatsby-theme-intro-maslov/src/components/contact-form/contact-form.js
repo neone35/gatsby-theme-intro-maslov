@@ -21,6 +21,11 @@ const ContactForm = ({ email, budget }) => {
         className="flex flex-wrap"
         method="post"
       >
+        <input
+          name="_next"
+          type="hidden"
+          value="https://arturmaslov.com/aciu/"
+        />
         <div className="flex flex-wrap w-full">
           <div className="w-full lg:w-1/3 py-px lg:px-px">
             <input
