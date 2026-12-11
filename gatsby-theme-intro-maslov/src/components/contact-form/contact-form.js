@@ -2,10 +2,38 @@ import React, { useRef, useState } from "react"
 import { ProfileType } from "../../types"
 import "./contact-form.css"
 
+const FORM_ENDPOINT = "https://formspree.io/f/myzyglev"
+const THANK_YOU_PATH = "/aciu/"
+
 const ContactForm = ({ email, budget }) => {
   const [isInquiry, setIsInquiry] = useState(false)
   const [selectedBudget, setSelectedBudget] = useState(budget.default)
+  const [status, setStatus] = useState("idle")
   const inquiryDetails = useRef(null)
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (status === "sending") return
+    setStatus("sending")
+
+    const form = event.currentTarget
+    const data = new FormData(form)
+
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        body: data,
+        headers: { Accept: "application/json" },
+        method: "POST",
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok || payload.ok === false) {
+        throw new Error(payload.error || "Submission failed")
+      }
+      window.location.assign(THANK_YOU_PATH)
+    } catch (error) {
+      setStatus("error")
+    }
+  }
 
   return (
     <>
@@ -17,15 +45,11 @@ const ContactForm = ({ email, budget }) => {
       </h5>
 
       <form
-        action="https://formspree.io/f/myzyglev"
+        action={FORM_ENDPOINT}
         className="flex flex-wrap"
         method="post"
+        onSubmit={handleSubmit}
       >
-        <input
-          name="_next"
-          type="hidden"
-          value="https://arturmaslov.com/aciu/"
-        />
         <div className="flex flex-wrap w-full">
           <div className="w-full lg:w-1/3 py-px lg:px-px">
             <input
@@ -142,9 +166,18 @@ const ContactForm = ({ email, budget }) => {
            <div className="bg-back-light dark:bg-gray-800">
              <input
                className="font-header inline-block font-semibold px-6 py-2 leading-tight cursor-pointer outline-none bg-front dark:bg-gray-100 text-back-light dark:text-gray-900 uppercase mr-4 my-4 transition-opacity duration-150 hover:opacity-75"
+               disabled={status === "sending"}
                type="submit"
-               value="Send"
+               value={status === "sending" ? "Sending…" : "Send"}
              />
+             {status === "error" && (
+               <p className="text-left text-sm text-red-600 dark:text-red-400 inline-block">
+                 Nepavyko išsiųsti. Parašykite tiesiai:{" "}
+                 <a href="mailto:artur@arturmaslov.com">
+                   artur@arturmaslov.com
+                 </a>
+               </p>
+             )}
            </div>
 
         </div>
